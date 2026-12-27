@@ -1,9 +1,20 @@
-#!/bin/sh -l
+#!/bin/sh
+set -eu
 
-set -e
+cd "${GITHUB_WORKSPACE:-/github/workspace}"
 
-cd /github/workspace/
+result=$(homey app version "$1" --changelog="${2:-}" --json) || {
+  status=$?
+  printf '%s\n' "$result" >&2
+  exit "$status"
+}
 
-npx homey app version "$1" --changelog "$2"
+version=$(printf '%s\n' "$result" | jq -ers '
+  select(length == 1) | .[0].version
+  | strings | select(test("\\A[0-9]+\\.[0-9]+\\.[0-9]+[0-9A-Za-z.+-]*\\z"))
+') || {
+  echo "Expected a version from homey app version --json" >&2
+  exit 1
+}
 
-echo "version=$(cat app.json | jq --raw-output .version)" >> $GITHUB_OUTPUT
+printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"

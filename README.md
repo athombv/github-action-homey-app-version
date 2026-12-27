@@ -2,25 +2,29 @@
 
 This GitHub Action will update the version of the current Homey app.
 
+The Action uses the Homey CLI installed in its Docker image. An app's local
+CLI dependency does not affect the version used by the Action.
+
 ## Inputs
 
-## version
+### version
 
 Version. Can be either `major`, `minor`, `patch`, or a semver version.
 
-## Outputs
-
-## version
-
-The new version in SemVer format.
-
-## changelog
+### changelog
 
 Changelog of the new version in English.
 
+## Outputs
+
+### version
+
+The new version in SemVer format, reported by `homey app version --json`.
+The Action does not read the generated root `app.json`.
+
 ## Example usage
 
-```name: Update Homey App Version
+```yaml
 name: Update Homey App Version
 on:
   workflow_dispatch:
