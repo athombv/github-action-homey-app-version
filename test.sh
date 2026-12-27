@@ -10,10 +10,11 @@ export PATH="$workspace:$PATH"
 cat > "$workspace/homey" <<'STUB'
 #!/bin/sh
 set -eu
-test "$#" = 5
+test "$#" = 6
 test "$1 $2 $3" = "app version patch"
-test "$4" = "--changelog=Fix app startup"
-test "$5" = "--json"
+test "$4" = "--changelog"
+test "$5" = "Fix app startup"
+test "$6" = "--json"
 printf '%s\n' "$RESULT"
 exit "${EXIT_CODE:-0}"
 STUB
@@ -42,7 +43,7 @@ test "$status" = 42
 test ! -s "$GITHUB_OUTPUT"
 
 unset EXIT_CODE
-for RESULT in '' '{}' 'invalid' '{"version":null}' '{"version":"1.0.1\nextra=value"}' "$RESULT $RESULT"; do
+for RESULT in '' '{}' 'invalid' '{"version":null}' '{"version":""}' '{"version":"1.0.1\nextra=value"}' "$RESULT $RESULT"; do
   if run_action 2>/dev/null; then
     echo "Expected invalid output to fail" >&2
     exit 1
